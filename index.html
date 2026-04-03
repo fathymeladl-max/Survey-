@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📋 استبياني</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --surface: #131929;
+    --surface2: #1a2235;
+    --border: #243048;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --wa: #25D366;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .logo { font-size: 20px; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
+  .tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Cairo', sans-serif;
+    transition: all 0.2s;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #0b0f1a; font-weight: 700; }
+  #resetBtn {
+    background: #3b0a0a;
+    border: 1px solid var(--red);
+    color: #fca5a5;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  #resetBtn:hover { background: #7f1d1d; }
+
+  /* ── CONTENT ── */
+  .content { max-width: 680px; margin: 0 auto; padding: 24px 16px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+  /* ── INPUTS ── */
+  input[type=text], input[type=email], textarea, select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 13px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  input[type=text]:focus, input[type=email]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; }
+  #surveyTitle { font-size: 20px; font-weight: 700; }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+    animation: fadeUp 0.25s ease;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .q-num {
+    background: var(--accent);
+    color: #0b0f1a;
+    border-radius: 50%;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 12px; flex-shrink: 0;
+  }
+  .q-type-select { flex: 1; }
+  .del-btn {
+    background: var(--red);
+    border: none; color: #fff;
+    border-radius: 7px; width: 30px; height: 30px;
+    cursor: pointer; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .options-list { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+  .option-row { display: flex; align-items: center; gap: 8px; }
+  .opt-bullet { color: var(--muted); font-size: 16px; flex-shrink: 0; }
+  .opt-input { flex: 1; }
+  .opt-del { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px; }
+  .add-opt-btn {
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 7px; padding: 7px 14px;
+    color: var(--muted); cursor: pointer;
+    font-family: 'Cairo', sans-serif; font-size: 13px;
+    margin-top: 4px; width: fit-content;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .add-opt-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .required-row { display: flex; align-items: center; margin-top: 12px; color: var(--muted); font-size: 13px; cursor: pointer; gap: 6px; }
+
+  /* ── ADD QUESTION ── */
+  .add-btns-card {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 14px; padding: 20px;
+    text-align: center; margin-bottom: 14px;
+  }
+  .add-btns-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+  .add-q-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text); padding: 9px 16px;
+    border-radius: 9px; cursor: pointer;
+    font-family: 'Cairo', sans-serif; font-size: 13px;
+    transition: all 0.2s;
+  }
+  .add-q-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; color: #fff;
+    padding: 14px 20px; border-radius: 12px;
+    cursor: pointer; font-size: 16px; font-weight: 700;
+    width: 100%; font-family: 'Cairo', sans-serif;
+    transition: opacity 0.2s; margin-top: 10px;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-wa {
+    background: var(--wa);
+    border: none; color: #fff;
+    padding: 14px 20px; border-radius: 12px;
+    cursor: pointer; font-size: 15px; font-weight: 700;
+    width: 100%; font-family: 'Cairo', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: opacity 0.2s; margin-bottom: 0;
+  }
+  .btn-wa:hover { opacity: 0.88; }
+  .btn-copy {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text); padding: 8px 14px;
+    border-radius: 8px; cursor: pointer;
+    font-family: 'Cairo', sans-serif; font-size: 13px;
+    white-space: nowrap; transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-copy.copied { background: #14532d; border-color: var(--green); color: #86efac; }
+
+  /* ── FILL FORM ── */
+  .fill-header {
+    background: linear-gradient(135deg, #0c7bb3, #5b21b6);
+    border-radius: 16px; padding: 28px; margin-bottom: 14px;
+  }
+  .fill-header h1 { font-size: 24px; font-weight: 900; color: #fff; }
+  .fill-header p { color: rgba(255,255,255,0.75); margin-top: 8px; font-size: 14px; }
+  .fill-card {
+    background: var(--surface);
+    border-radius: 14px; padding: 18px;
+    border: 1px solid var(--border); margin-bottom: 12px;
+    animation: fadeUp 0.2s ease;
+  }
+  .fill-card.error { border-color: var(--red); }
+  .fill-q { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .q-badge {
+    background: #0c7bb3; color: #fff;
+    border-radius: 50%; width: 22px; height: 22px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; flex-shrink: 0;
+  }
+  .req-star { color: var(--red); }
+  .err-msg { color: var(--red); font-size: 12px; margin-bottom: 8px; }
+  .fill-opt {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px; border-radius: 9px;
+    cursor: pointer; color: var(--text); font-size: 14px;
+    background: var(--bg); margin-bottom: 5px;
+    border: 1px solid transparent; transition: border-color 0.15s;
+  }
+  .fill-opt:hover { border-color: var(--accent); }
+  .fill-opt input { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; }
+  .rating-stars { display: flex; gap: 8px; margin-top: 4px; }
+  .star { font-size: 32px; cursor: pointer; opacity: 0.2; transition: opacity 0.15s, transform 0.1s; }
+  .star.on { opacity: 1; }
+  .star:hover { transform: scale(1.2); }
+
+  /* ── ANON BOX ── */
+  .anon-box { background: var(--surface); border-radius: 14px; padding: 16px; border: 1px solid var(--border); margin-bottom: 12px; }
+  .anon-label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--muted); font-size: 14px; }
+  .anon-label input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+  /* ── SHARE ── */
+  .link-box { background: var(--surface); border-radius: 12px; padding: 13px 14px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); margin-bottom: 12px; }
+  .link-text { color: var(--muted); font-size: 12px; word-break: break-all; flex: 1; direction: ltr; text-align: left; }
+  .stats-row { display: flex; justify-content: space-around; background: var(--surface); border-radius: 14px; padding: 16px; border: 1px solid var(--border); margin-top: 12px; }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 900; color: var(--accent); display: block; }
+  .stat-lbl { font-size: 12px; color: var(--muted); }
+
+  /* ── RESULTS ── */
+  .bar-bg { background: var(--bg); border-radius: 99px; height: 9px; overflow: hidden; margin-top: 4px; }
+  .bar-fill { background: linear-gradient(90deg, var(--accent), var(--accent2)); height: 100%; border-radius: 99px; transition: width 0.7s ease; }
+  .text-answer { background: var(--bg); border-radius: 9px; padding: 10px 14px; color: var(--muted); font-size: 13px; margin-bottom: 6px; font-style: italic; }
+  .resp-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--surface2); }
+  .resp-time { color: var(--muted); font-size: 11px; margin-right: auto; }
+
+  /* ── THANK YOU ── */
+  .thank-you { text-align: center; padding: 70px 20px; animation: fadeUp 0.4s ease; }
+  .thank-you .big-icon { font-size: 72px; margin-bottom: 16px; animation: pop 0.4s ease; }
+  @keyframes pop { 0%{transform:scale(0.5);opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+  .thank-you h2 { font-size: 28px; font-weight: 900; color: var(--accent); }
+  .thank-you p { color: var(--muted); margin-top: 8px; font-size: 16px; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-80px);
+    background: #0f2a1a; border: 1px solid var(--green);
+    border-radius: 14px; padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    color: #86efac; z-index: 999;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+    min-width: 240px; font-family: 'Cairo', sans-serif;
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;
+    opacity: 0;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast-title { font-weight: 700; font-size: 14px; }
+  .toast-sub { font-size: 11px; color: #4ade80; }
+  #toast-close { background: transparent; border: none; color: #4ade80; cursor: pointer; font-size: 18px; margin-right: auto; }
+
+  /* ── MODAL ── */
+  #modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    align-items: center; justify-content: center; z-index: 100;
+  }
+  #modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 30px; max-width: 360px; width: 90%;
+    text-align: center; animation: fadeUp 0.25s ease;
+  }
+  .modal-icon { font-size: 52px; margin-bottom: 10px; }
+  .modal-box h3 { color: var(--text); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .modal-box p { color: var(--muted); font-size: 14px; margin-bottom: 22px; line-height: 1.6; }
+  .modal-btns { display: flex; gap: 10px; }
+  .btn-confirm { flex: 1; background: var(--red); border: none; color: #fff; padding: 12px; border-radius: 10px; cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 14px; }
+  .btn-cancel { flex: 1; background: var(--surface2); border: none; color: var(--text); padding: 12px; border-radius: 10px; cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 600; font-size: 14px; }
+
+  /* ── EMPTY ── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-state .big { font-size: 52px; margin-bottom: 12px; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width: 500px) {
+    .tabs { gap: 3px; }
+    .tab { padding: 6px 9px; font-size: 12px; }
+    .fill-header h1 { font-size: 20px; }
+  }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* result header special */
+  .result-header {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 16px; padding: 24px; margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logo">📋 استبياني</div>
+  <div class="tabs" id="mainTabs">
+    <button class="tab active" onclick="showView('build')">🔨 بناء</button>
+    <button class="tab" onclick="showView('preview')">👁 معاينة</button>
+    <button class="tab" onclick="showView('share')">📤 مشاركة</button>
+    <button class="tab" id="resultsTab" onclick="showView('results')">📊 نتائج (0)</button>
+  </div>
+  <button id="resetBtn" onclick="confirmReset()">♻️ تصفير</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <span style="font-size:24px">🔔</span>
+  <div>
+    <div class="toast-title">إجابة جديدة!</div>
+    <div class="toast-sub">وصلت إجابة جديدة على استبيانك</div>
+  </div>
+  <button id="toast-close" onclick="hideToast()">✕</button>
+</div>
+
+<!-- RESET MODAL -->
+<div id="modal-overlay" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-icon">⚠️</div>
+    <h3>تصفير كل شيء؟</h3>
+    <p>سيتم حذف الاستبيان وجميع الإجابات نهائياً ولا يمكن التراجع عن ذلك.</p>
+    <div class="modal-btns">
+      <button class="btn-confirm" onclick="doReset()">♻️ نعم، تصفير</button>
+      <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ══ BUILD VIEW ══ -->
+  <div class="view active" id="view-build">
+    <div class="card" style="margin-bottom:14px">
+      <input type="text" id="surveyTitle" placeholder="عنوان الاستبيان..." style="margin-bottom:10px">
+      <textarea id="surveyDesc" rows="2" placeholder="وصف مختصر (اختياري)..." style="margin-bottom:12px"></textarea>
+      <label class="anon-label" style="color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="allowAnon" checked style="accent-color:var(--accent);width:16px;height:16px">
+        السماح بالإجابة المجهولة 🕵️
+      </label>
+    </div>
+    <div id="questionsList"></div>
+    <div class="add-btns-card">
+      <div style="color:var(--muted);font-size:14px">+ إضافة سؤال جديد</div>
+      <div class="add-btns-row">
+        <button class="add-q-btn" onclick="addQuestion('text')">✏️ إجابة نصية</button>
+        <button class="add-q-btn" onclick="addQuestion('radio')">🔘 اختيار واحد</button>
+        <button class="add-q-btn" onclick="addQuestion('checkbox')">☑️ اختيارات متعددة</button>
+        <button class="add-q-btn" onclick="addQuestion('rating')">⭐ تقييم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PREVIEW VIEW ══ -->
+  <div class="view" id="view-preview">
+    <div id="previewContent"></div>
+  </div>
+
+  <!-- ══ SHARE VIEW ══ -->
+  <div class="view" id="view-share">
+    <div style="margin-bottom:14px">
+      <h2 style="font-size:20px;font-weight:900;color:var(--text);margin-bottom:14px">📤 مشاركة الاستبيان</h2>
+      <div class="link-box">
+        <span class="link-text" id="shareLinkText">— ابنِ الاستبيان أولاً ثم انسخ الرابط —</span>
+        <button class="btn-copy" id="copyBtn" onclick="copyLink()">نسخ 📋</button>
+      </div>
+      <button class="btn-wa" onclick="shareWhatsApp()">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="white"><path d="M16 3C9.373 3 4 8.373 4 15c0 2.385.67 4.61 1.832 6.5L4 29l7.75-1.813A12.93 12.93 0 0016 28c6.627 0 12-5.373 12-12S22.627 3 16 3zm5.98 17.02c-.248.697-1.456 1.352-1.996 1.403-.54.05-1.05.237-3.548-.74-2.998-1.164-4.916-4.213-5.065-4.41-.148-.196-1.21-1.612-1.21-3.077 0-1.464.766-2.183 1.037-2.482.27-.298.59-.373.787-.373.195 0 .393.002.564.01.18.008.426-.068.666.508.25.59.847 2.054.92 2.203.075.148.124.322.025.52-.1.197-.148.32-.297.494-.15.175-.314.39-.448.524-.148.148-.303.31-.13.608.172.298.766 1.265 1.644 2.049 1.13 1.007 2.083 1.319 2.38 1.467.298.148.473.124.647-.074.174-.198.744-.868.942-1.166.198-.298.397-.248.67-.149.272.1 1.728.815 2.025.963.297.148.496.222.57.347.073.124.073.72-.174 1.416z"/></svg>
+        مشاركة عبر واتساب
+      </button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-num" id="statQ">0</span><span class="stat-lbl">سؤال</span></div>
+      <div class="stat-item"><span class="stat-num" id="statR">0</span><span class="stat-lbl">إجابة</span></div>
+      <div class="stat-item"><span class="stat-num" id="statA">✓</span><span class="stat-lbl">مجهول</span></div>
+    </div>
+  </div>
+
+  <!-- ══ RESULTS VIEW ══ -->
+  <div class="view" id="view-results">
+    <div id="resultsContent"></div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let survey = { title: '', description: '', allowAnonymous: true, questions: [] };
+let responses = [];
+let qCounter = 0;
+let currentView = 'build';
+let toastTimer = null;
+
+// ═══════════════════════════════════════════════════════════
+// CHECK URL for shared survey
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const enc = params.get('s');
+  if (enc) {
+    try {
+      const decoded = JSON.parse(decodeURIComponent(atob(enc)));
+      // We're in "fill mode" — hide builder UI, show fill form directly
+      survey = decoded;
+      document.getElementById('topbar').innerHTML = `
+        <div class="logo">📋 ${escHtml(survey.title || 'استبيان')}</div>
+        <div style="color:var(--muted);font-size:13px">أجب على الأسئلة أدناه</div>
+      `;
+      document.querySelector('.content').innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'content';
+      document.body.appendChild(wrap);
+      renderFillForm(wrap, decoded, null);
+    } catch(e) {
+      alert('رابط غير صالح');
+    }
+    return;
+  }
+  renderQuestions();
+  updateSharePanel();
+});
+
+// ═══════════════════════════════════════════════════════════
+// VIEW SWITCHING
+// ═══════════════════════════════════════════════════════════
+function showView(v) {
+  currentView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  const tabIndex = { build: 0, preview: 1, share: 2, results: 3 };
+  document.querySelectorAll('.tab')[tabIndex[v]]?.classList.add('active');
+
+  if (v === 'preview') renderPreview();
+  if (v === 'share') updateSharePanel();
+  if (v === 'results') renderResults();
+}
+
+// ═══════════════════════════════════════════════════════════
+// SURVEY DATA from DOM
+// ═══════════════════════════════════════════════════════════
+function getSurveyData() {
+  survey.title = document.getElementById('surveyTitle').value.trim();
+  survey.description = document.getElementById('surveyDesc').value.trim();
+  survey.allowAnonymous = document.getElementById('allowAnon').checked;
+  // questions already in survey.questions array, synced via input events
+  return survey;
+}
+
+// ═══════════════════════════════════════════════════════════
+// ADD QUESTION
+// ═══════════════════════════════════════════════════════════
+function addQuestion(type) {
+  const id = 'q' + (++qCounter);
+  const q = { id, type, text: '', options: (type === 'radio' || type === 'checkbox') ? ['', ''] : [], required: false };
+  survey.questions.push(q);
+  renderQuestions();
+  // scroll to bottom
+  setTimeout(() => document.getElementById('questionsList').lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER QUESTIONS (builder)
+// ═══════════════════════════════════════════════════════════
+function renderQuestions() {
+  const container = document.getElementById('questionsList');
+  container.innerHTML = '';
+  survey.questions.forEach((q, idx) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.innerHTML = buildQEditorHTML(q, idx);
+    container.appendChild(div);
+    // attach events
+    div.querySelector('.q-text').addEventListener('input', e => { q.text = e.target.value; });
+    div.querySelector('.q-type').addEventListener('change', e => {
+      q.type = e.target.value;
+      if (q.type === 'radio' || q.type === 'checkbox') { if (!q.options.length) q.options = ['', '']; }
+      renderQuestions();
+    });
+    div.querySelector('.q-required').addEventListener('change', e => { q.required = e.target.checked; });
+    div.querySelector('.del-q').addEventListener('click', () => {
+      survey.questions.splice(idx, 1);
+      renderQuestions();
+    });
+    if (q.type === 'radio' || q.type === 'checkbox') {
+      div.querySelectorAll('.opt-text').forEach((inp, i) => {
+        inp.addEventListener('input', e => { q.options[i] = e.target.value; });
+      });
+      div.querySelectorAll('.del-opt').forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          q.options.splice(i, 1);
+          renderQuestions();
+        });
+      });
+      div.querySelector('.add-opt')?.addEventListener('click', () => {
+        q.options.push('');
+        renderQuestions();
+      });
+    }
+  });
+}
+
+function buildQEditorHTML(q, idx) {
+  const typeOptions = [
+    ['text','✏️ إجابة نصية'],['radio','🔘 اختيار واحد'],['checkbox','☑️ متعدد'],['rating','⭐ تقييم']
+  ].map(([v,l]) => `<option value="${v}" ${q.type===v?'selected':''}>${l}</option>`).join('');
+
+  let extra = '';
+  if (q.type === 'radio' || q.type === 'checkbox') {
+    const sym = q.type === 'radio' ? '○' : '□';
+    const opts = q.options.map((opt, i) => `
+      <div class="option-row">
+        <span class="opt-bullet">${sym}</span>
+        <input type="text" class="opt-text opt-input" placeholder="خيار ${i+1}" value="${escHtml(opt)}">
+        <button class="opt-del del-opt" title="حذف">✕</button>
+      </div>`).join('');
+    extra = `<div class="options-list">${opts}<button class="add-opt-btn add-opt">+ إضافة خيار</button></div>`;
+  } else if (q.type === 'rating') {
+    extra = `<div style="margin-top:10px;display:flex;gap:6px;font-size:20px">⭐⭐⭐⭐⭐</div>`;
+  }
+
+  return `
+    <div class="q-header">
+      <span class="q-num">${idx+1}</span>
+      <select class="q-type q-type-select">${typeOptions}</select>
+      <button class="del-btn del-q" title="حذف السؤال">✕</button>
+    </div>
+    <input type="text" class="q-text" placeholder="اكتب السؤال هنا..." value="${escHtml(q.text)}" style="margin-bottom:10px">
+    ${extra}
+    <label class="required-row">
+      <input type="checkbox" class="q-required" ${q.required?'checked':''} style="accent-color:var(--accent);width:15px;height:15px">
+      إجابة إلزامية
+    </label>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER PREVIEW (fill form – owner mode)
+// ═══════════════════════════════════════════════════════════
+function renderPreview() {
+  getSurveyData();
+  const container = document.getElementById('previewContent');
+  container.innerHTML = '';
+  renderFillForm(container, survey, (resp) => {
+    responses.push({ ...resp, timestamp: new Date().toLocaleString('ar') });
+    playNotif();
+    showToast();
+    document.getElementById('resultsTab').textContent = `📊 نتائج (${responses.length})`;
+    document.getElementById('statR').textContent = responses.length;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// FILL FORM renderer (shared between preview & shared link)
+// ═══════════════════════════════════════════════════════════
+function renderFillForm(container, sv, onSubmit) {
+  const answers = {};
+  let isAnon = false;
+
+  const header = document.createElement('div');
+  header.className = 'fill-header';
+  header.innerHTML = `<h1>${escHtml(sv.title || 'استبيان')}</h1>${sv.description ? `<p>${escHtml(sv.description)}</p>` : ''}`;
+  container.appendChild(header);
+
+  const qCards = [];
+  sv.questions.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'fill-card';
+    card.id = 'fcard-' + q.id;
+
+    let inputHTML = '';
+    if (q.type === 'text') {
+      inputHTML = `<textarea class="fill-ans" data-id="${q.id}" rows="3" placeholder="اكتب إجابتك هنا..." style="width:100%;margin-top:4px"></textarea>`;
+    } else if (q.type === 'radio') {
+      inputHTML = q.options.map((opt, i) => `
+        <label class="fill-opt">
+          <input type="radio" name="${q.id}" value="${escHtml(opt)}" class="fill-ans-radio" data-id="${q.id}">
+          ${escHtml(opt)}
+        </label>`).join('');
+    } else if (q.type === 'checkbox') {
+      inputHTML = q.options.map((opt, i) => `
+        <label class="fill-opt">
+          <input type="checkbox" value="${escHtml(opt)}" class="fill-ans-check" data-id="${q.id}">
+          ${escHtml(opt)}
+        </label>`).join('');
+    } else if (q.type === 'rating') {
+      inputHTML = `<div class="rating-stars" id="stars-${q.id}">
+        ${[1,2,3,4,5].map(n=>`<span class="star" data-val="${n}" data-id="${q.id}">⭐</span>`).join('')}
+      </div>`;
+    }
+
+    card.innerHTML = `
+      <div class="fill-q">
+        <span class="q-badge">${idx+1}</span>
+        ${escHtml(q.text || 'سؤال')}
+        ${q.required ? '<span class="req-star">*</span>' : ''}
+      </div>
+      <div class="err-msg" id="err-${q.id}" style="display:none">⚠ هذا السؤال إلزامي</div>
+      ${inputHTML}`;
+    container.appendChild(card);
+    qCards.push(card);
+
+    // events
+    card.querySelectorAll('.fill-ans').forEach(el => {
+      el.addEventListener('input', e => { answers[q.id] = e.target.value; });
+    });
+    card.querySelectorAll('.fill-ans-radio').forEach(el => {
+      el.addEventListener('change', e => { answers[q.id] = e.target.value; });
+    });
+    card.querySelectorAll('.fill-ans-check').forEach(el => {
+      el.addEventListener('change', () => {
+        answers[q.id] = [...card.querySelectorAll('.fill-ans-check:checked')].map(x => x.value);
+      });
+    });
+    if (q.type === 'rating') {
+      card.querySelectorAll('.star').forEach(star => {
+        star.addEventListener('click', () => {
+          const val = +star.dataset.val;
+          answers[q.id] = val;
+          card.querySelectorAll('.star').forEach(s => s.classList.toggle('on', +s.dataset.val <= val));
+        });
+      });
+    }
+  });
+
+  // Anon option
+  let nameVal = '';
+  if (sv.allowAnonymous) {
+    const anonDiv = document.createElement('div');
+    anonDiv.className = 'anon-box';
+    anonDiv.innerHTML = `
+      <label class="anon-label">
+        <input type="checkbox" id="anonCheck" style="accent-color:var(--accent);width:16px;height:16px">
+        أريد الإجابة بشكل مجهول الهوية 🕵️
+      </label>
+      <div id="nameWrap" style="margin-top:10px">
+        <input type="text" id="nameInput" placeholder="اسمك (اختياري)" style="width:100%">
+      </div>`;
+    container.appendChild(anonDiv);
+    anonDiv.querySelector('#anonCheck').addEventListener('change', e => {
+      isAnon = e.target.checked;
+      document.getElementById('nameWrap').style.display = isAnon ? 'none' : 'block';
+    });
+    anonDiv.querySelector('#nameInput').addEventListener('input', e => { nameVal = e.target.value; });
+  }
+
+  // Submit
+  const submitBtn = document.createElement('button');
+  submitBtn.className = 'btn-primary';
+  submitBtn.textContent = 'إرسال الإجابات ✉️';
+  submitBtn.style.marginTop = '6px';
+  container.appendChild(submitBtn);
+
+  submitBtn.addEventListener('click', () => {
+    // validate
+    let valid = true;
+    sv.questions.forEach(q => {
+      const errEl = document.getElementById('err-' + q.id);
+      const cardEl = document.getElementById('fcard-' + q.id);
+      const ans = answers[q.id];
+      const missing = q.required && (!ans || (Array.isArray(ans) && !ans.length) || ans === '');
+      if (errEl) errEl.style.display = missing ? 'block' : 'none';
+      if (cardEl) cardEl.classList.toggle('error', missing);
+      if (missing) valid = false;
+    });
+    if (!valid) {
+      container.querySelector('.fill-card.error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const resp = { answers: { ...answers }, name: isAnon ? 'مجهول' : nameVal, anonymous: isAnon };
+
+    if (onSubmit) {
+      onSubmit(resp);
+      // show thank you in this container
+      container.innerHTML = `
+        <div class="thank-you">
+          <div class="big-icon">✅</div>
+          <h2>شكراً لمشاركتك!</h2>
+          <p>تم إرسال إجاباتك بنجاح.</p>
+        </div>`;
+    } else {
+      // Shared link mode — store in localStorage keyed by survey id, then show thank you
+      try {
+        const key = 'resp_' + btoa(sv.title || 'survey').slice(0,10);
+        const existing = JSON.parse(localStorage.getItem(key) || '[]');
+        existing.push({ ...resp, timestamp: new Date().toLocaleString('ar') });
+        localStorage.setItem(key, JSON.stringify(existing));
+      } catch(e) {}
+      container.innerHTML = `
+        <div class="thank-you">
+          <div class="big-icon">✅</div>
+          <h2>شكراً لمشاركتك!</h2>
+          <p>تم إرسال إجاباتك بنجاح.</p>
+        </div>`;
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// SHARE PANEL
+// ═══════════════════════════════════════════════════════════
+function updateSharePanel() {
+  getSurveyData();
+  const link = buildShareLink();
+  document.getElementById('shareLinkText').textContent = link;
+  document.getElementById('statQ').textContent = survey.questions.length;
+  document.getElementById('statR').textContent = responses.length;
+  document.getElementById('statA').textContent = survey.allowAnonymous ? '✓' : '✕';
+}
+
+function buildShareLink() {
+  getSurveyData();
+  const data = JSON.stringify(survey);
+  const enc = btoa(encodeURIComponent(data));
+  const base = window.location.href.split('?')[0];
+  return base + '?s=' + enc;
+}
+
+function copyLink() {
+  const link = buildShareLink();
+  navigator.clipboard.writeText(link).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ تم النسخ!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'نسخ 📋'; btn.classList.remove('copied'); }, 2200);
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ تم!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'نسخ 📋'; btn.classList.remove('copied'); }, 2200);
+  });
+}
+
+function shareWhatsApp() {
+  getSurveyData();
+  const link = buildShareLink();
+  const msg = `📋 دعوة للمشاركة في استبيان: *${survey.title || 'استبياني'}*\n` +
+    (survey.description ? `\n${survey.description}\n` : '') +
+    (survey.allowAnonymous ? `\n🕵️ يمكنك الإجابة بشكل مجهول\n` : '') +
+    `\n🔗 افتح الرابط وأجب:\n${link}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+
+// ═══════════════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════════════
+function renderResults() {
+  const container = document.getElementById('resultsContent');
+  container.innerHTML = '';
+  if (!responses.length) {
+    container.innerHTML = `<div class="empty-state"><div class="big">📭</div><p>لا توجد إجابات حتى الآن.</p></div>`;
+    return;
+  }
+  getSurveyData();
+
+  // header
+  container.innerHTML = `
+    <div class="result-header" style="margin-bottom:14px">
+      <h2 style="font-size:20px;font-weight:900;color:#fff">📊 نتائج: ${escHtml(survey.title)}</h2>
+      <p style="color:var(--muted);margin-top:4px">${responses.length} إجابة واردة</p>
+    </div>`;
+
+  survey.questions.forEach((q, qi) => {
+    const qA = responses.map(r => r.answers[q.id]).filter(a => a !== undefined && a !== null && a !== '');
+    const card = document.createElement('div');
+    card.className = 'fill-card';
+    let inner = `
+      <div class="fill-q"><span class="q-badge">${qi+1}</span>${escHtml(q.text)}</div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:10px">${qA.length} إجابة</div>`;
+
+    if (q.type === 'radio' || q.type === 'checkbox') {
+      q.options.forEach(opt => {
+        const cnt = qA.filter(a => a === opt || (Array.isArray(a) && a.includes(opt))).length;
+        const pct = responses.length ? Math.round(cnt / responses.length * 100) : 0;
+        inner += `
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text);margin-bottom:4px">
+              <span>${escHtml(opt)}</span>
+              <span style="color:var(--accent);font-weight:700">${cnt} (${pct}%)</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      });
+    } else if (q.type === 'text') {
+      qA.forEach(a => { inner += `<div class="text-answer">"${escHtml(a)}"</div>`; });
+    } else if (q.type === 'rating') {
+      const avg = qA.length ? qA.reduce((s, a) => s + Number(a), 0) / qA.length : 0;
+      inner += `<p style="color:#fbbf24;font-size:24px">${'⭐'.repeat(Math.round(avg))}</p>
+        <p style="color:var(--muted);font-size:13px">متوسط التقييم: ${avg.toFixed(1)} / 5</p>`;
+    }
+
+    card.innerHTML = inner;
+    container.appendChild(card);
+  });
+
+  // participants
+  const pCard = document.createElement('div');
+  pCard.className = 'fill-card';
+  pCard.innerHTML = `<div class="fill-q" style="margin-bottom:10px">👥 المشاركون (${responses.length})</div>` +
+    responses.map(r => `
+      <div class="resp-row">
+        <span style="font-size:20px">${r.anonymous ? '🕵️' : '👤'}</span>
+        <span style="font-size:14px;color:var(--text)">${escHtml(r.anonymous ? 'مجهول الهوية' : (r.name || 'بدون اسم'))}</span>
+        <span class="resp-time">${escHtml(r.timestamp)}</span>
+      </div>`).join('');
+  container.appendChild(pCard);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RESET
+// ═══════════════════════════════════════════════════════════
+function confirmReset() { document.getElementById('modal-overlay').classList.add('open'); }
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+function doReset() {
+  survey = { title: '', description: '', allowAnonymous: true, questions: [] };
+  responses = [];
+  qCounter = 0;
+  document.getElementById('surveyTitle').value = '';
+  document.getElementById('surveyDesc').value = '';
+  document.getElementById('allowAnon').checked = true;
+  document.getElementById('questionsList').innerHTML = '';
+  document.getElementById('resultsTab').textContent = '📊 نتائج (0)';
+  closeModal();
+  showView('build');
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST + SOUND
+// ═══════════════════════════════════════════════════════════
+function showToast() {
+  const el = document.getElementById('toast');
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 4500);
+}
+function hideToast() { document.getElementById('toast').classList.remove('show'); }
+
+function playNotif() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const play = (freq, start, dur, vol=0.38) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0, start);
+      g.gain.linearRampToValueAtTime(vol, start + 0.02);
+      g.gain.linearRampToValueAtTime(0, start + dur);
+      o.start(start); o.stop(start + dur + 0.05);
+    };
+    const t = ctx.currentTime;
+    play(523, t, 0.16);
+    play(659, t+0.18, 0.16);
+    play(784, t+0.36, 0.16);
+    play(1047, t+0.56, 0.32, 0.28);
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
